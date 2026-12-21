@@ -1,6 +1,9 @@
 import requests
 from datetime import datetime
 from zoneinfo import ZoneInfo
+from flask import Flask, jsonify
+
+app = Flask(__name__)
 
 def fetch_stations():
     url = "https://rata.digitraffic.fi/api/v1/metadata/stations"
@@ -8,12 +11,10 @@ def fetch_stations():
     try:
         response = requests.get(url, timeout=10)
     except requests.exceptions.RequestException:
-        print("Virhe rajapintakyselyssä")
-        exit()
+        raise RuntimeError("Virhe rajapintakyselyssä")
 
     if response.status_code != 200:
-        print("Virhe rajapintakyselyssä")
-        exit()
+        raise RuntimeError("Virhe rajapintakyselyssä")
 
     data = response.json()
 
@@ -25,12 +26,10 @@ def fetch_trains(station):
     try:
         response = requests.get(url, timeout=10)
     except requests.exceptions.RequestException:
-        print("Virhe rajapintakyselyssä")
-        exit()
+        raise RuntimeError("Virhe rajapintakyselyssä")
     
     if response.status_code != 200:
-        print("Virhe rajapintakyselyssä")
-        exit()
+        raise RuntimeError("Virhe rajapintakyselyssä")
     
     data = response.json()
 
@@ -105,14 +104,55 @@ def get_station_name(stations, code):
 
     return code
         
-stations = fetch_stations()
-name = input("\nAnna aseman nimi:\n")
-station = find_station(stations, name)
+# stations = fetch_stations()
+# name = input("\nAnna aseman nimi:\n")
+# station = find_station(stations, name)
 
-if station is None:
-    print("\nAsemaa ei löytynyt.")
-else:
-    data = fetch_trains(station)
-    departures = get_departures(data, station, stations)
-    display_departures(departures)
+# if station is None:
+#     print("\nAsemaa ei löytynyt.")
+# else:
+#     data = fetch_trains(station)
+#     departures = get_departures(data, station, stations)
+#     display_departures(departures)
 
+@app.route("/api/test")
+def test():
+    return jsonify({
+        "status": "ok",
+        "message": "RailTracker API toimii"
+    })
+
+@app.route("/api/stations")
+def stations():
+    try:
+        station_data = fetch_stations()    
+        filtered_stations = []
+        
+        for station in station_data:
+            if station["passengerTraffic"]:
+                filtered_stations.append({
+                    "name": station["stationName"],
+                    "code": station["stationShortCode"],
+                    "latitude": station["latitude"],
+                    "longitude": station["longitude"],
+                    })
+
+        return jsonify(filtered_stations)
+
+    except RuntimeError:
+        return jsonify({"error": "Virhe rajapintakyselyssä"}), 502
+
+@app.route("/api/departures/<station>")
+def departures(station):
+    try:
+        stations = fetch_stations()
+        data = fetch_trains(station)
+        departure_data = get_departures(data, station, stations)
+
+        return jsonify(departure_data)
+    
+    except RuntimeError:
+        return jsonify({"error": "Virhe rajapintakyselyssä"}), 502
+
+if __name__ == "__main__":
+    app.run(debug=True, port=5001)
