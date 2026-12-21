@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RailTracker</title>
+
+    <link rel="stylesheet" href="/static/css/style.css">
+    <script src="/static/js/script.js" defer></script>
+</head>
+<body>
+    <header>
+        <nav>
+            <div class="logo">
+                <a href="/">Rail<span>Tracker</span></a>
+            </div>
+
+            <div class="live-status connecting" id="live-status">
+                <span class="live-dot"></span>
+                <span id="live-text">Connecting</span>
+            </div>
+        </nav>
+    </header>
+
+    <main>
+        <section class="hero">
+            <p class="hero-label">REAL-TIME TRAIN TRACKING</p>
+            <h1>Your journey. <span>On track.</span></h1>
+            <p class="hero-description">Seuraa lähijunien lähtöjä reaaliajassa.</p>
+        </section>
+
+        <section class="station-search">
+            <h2>Valitse Asema</h2>
+            <input type="text" id="station-input" placeholder="Hae asemaa..." autocomplete="off">
+            <div id="station-results"></div>
+        </section>
+
+        <section class="departures">
+            <div class="departures-header">
+                <h2 id="selected-station"></h2>
+                <p>Seuraavat lähdöt</p>
+            </div>
+
+            <p id="last-updated"></p>
+
+            <div id="departure-results"></div>
+        </section>
+    </main>
+
+</body>
+</html>

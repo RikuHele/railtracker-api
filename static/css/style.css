@@ -1,0 +1,361 @@
+:root {
+    --background: #090b0a;
+    --surface: #121613;
+    --accent: #34d399;
+    --text: #f4f4f5;
+    --muted: #9ca3af;
+    --border: #262b28;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background-color: var(--background);
+    color: var(--text);
+    font-family: Arial, sans-serif;
+}
+
+header {
+    background-color: var(--background);
+    border-bottom: 1px solid var(--border);
+}
+
+nav {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 20px 24px;
+}
+
+.logo a {
+    font-size: 26px;
+    font-weight: 700;
+    color: var(--text);
+    text-decoration: none;
+}
+
+.logo span {
+    color: var(--accent);
+}
+
+.live-status {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--accent);
+    font-size: 14px;
+}
+
+.live-dot {
+    width: 8px;
+    height: 8px;
+    background-color: var(--accent);
+    border-radius: 50%;
+    animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+    0% {
+        box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.5);
+    }
+
+    70% {
+        box-shadow: 0 0 0 8px rgba(52, 211, 153, 0);
+    }
+
+    100% {
+        box-shadow: 0 0 0 0 rgba(52, 211, 153, 0);
+    }
+}
+
+.hero {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 80px 24px;
+}
+
+.hero-label {
+    color: var(--accent);
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 2px;
+    margin-bottom: 16px;
+}
+
+.hero h1 {
+    font-size: clamp(36px, 6vw, 72px);
+    font-weight: 700;
+    line-height: 1.1;
+    margin: 0;
+}
+
+.hero h1 span {
+    display: block;
+    color: var(--accent);
+}
+
+.hero-description {
+    color: var(--muted);
+    font-size: 18px;
+    margin-top: 24px;
+    line-height: 1.6;
+    max-width: 500px;
+}
+
+.station-search {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 24px 40px;
+}
+
+.station-search h2 {
+    font-size: 20px;
+    font-weight: 600;
+    margin: 0 0 16px;
+}
+
+#station-input {
+    width: 100%;
+    max-width: 600px;
+    background-color: var(--surface);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px 20px;
+    font-size: 16px;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+#station-input::placeholder {
+    color: var(--muted);
+}
+
+#station-input:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(52, 211, 153, 0.1);
+}
+
+#station-results {
+    max-width: 600px;
+    margin-top: 8px;
+}
+
+.station-result {
+    display: block;
+    width: 100%;
+    padding: 14px 20px;
+    margin-bottom: 6px;
+    background-color: var(--surface);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-size: 15px;
+    text-align: left;
+    cursor: pointer;
+    transition: background-color 0.2s, border-color 0.2s;
+}
+
+.station-result:hover,
+.station-result:focus-visible {
+    background-color: #103a29;
+    border-color: var(--accent);
+}
+
+.departures {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 24px 60px;
+}
+
+.departures-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 20px;
+}
+
+.departures-header h2 {
+    font-size: 24px;
+    margin: 0;
+}
+
+.departures-header p {
+    color: var(--muted);
+    font-size: 14px;
+    margin: 0;
+}
+
+#departure-results {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.departure-card {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 20px;
+    background-color: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    transition: border-color 0.2s;
+}
+
+.departure-card:hover {
+    border-color: var(--accent);
+}
+
+.train-line {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 48px;
+    height: 48px;
+    flex-shrink: 0;
+    background-color: #103a29;
+    color: var(--accent);
+    border-radius: 10px;
+    font-size: 24px;
+    font-weight: 700;
+}
+
+.train-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.train-destination {
+    font-size: 18px;
+    font-weight: 600;
+    margin: 0 0 6px;
+}
+
+.train-track {
+    color: var(--muted);
+    font-size: 14px;
+    margin: 0;
+}
+
+.train-departure {
+    text-align: right;
+}
+
+.train-time {
+    font-size: 24px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    margin: 0 0 6px;
+}
+
+.train-status {
+    color: var(--muted);
+    font-size: 13px;
+    margin: 0;
+}
+
+.train-status.on-time {
+    color: var(--accent);
+}
+
+.train-status.delayed {
+    color: #fbbf24;
+}
+
+@media (max-width: 480px) {
+    .departure-card {
+        padding: 14px;
+        gap: 12px;
+    }
+
+    .train-destination {
+        font-size: 16px;
+    }
+
+    .train-time {
+        font-size: 20px;
+    }
+}
+
+.empty-state {
+    padding: 32px 24px;
+    background-color: var(--surface);
+    border: 1px dashed var(--border);
+    border-radius: 12px;
+    color: var(--muted);
+    text-align: center;
+    font-size: 15px;
+}
+
+.error-state {
+    padding: 24px;
+    background-color: rgba(239, 68, 68, 0.08);
+    border: 1px solid rgba(239, 68, 68, 0.3);
+    border-radius: 12px;
+    color: #f87171;
+    text-align: center;
+    font-size: 15px;
+}
+
+.loading-state {
+    padding: 32px;
+    background-color: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    color: var(--muted);
+    text-align: center;
+}
+
+.loading-spinner {
+    width: 28px;
+    height: 28px;
+    margin: 0 auto 16px;
+    border: 3px solid var(--border);
+    border-top-color: var(--accent);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+    from {
+        transform: rotate(0deg);
+    }
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+#last-updated {
+    color: var(--muted);
+    font-size: 13px;
+    margin: 0 0 16px;
+}
+
+#last-updated:empty {
+    display: none;
+}
+
+.live-status.connecting {
+    color: #fbbf24;
+}
+
+.live-status.connecting .live-dot {
+    background-color: #fbbf24;
+    animation: none;
+}
+
+.live-status.offline {
+    color: #f87171;
+}
+
+.live-status.offline .live-dot {
+    background-color: #f87171;
+    animation: none;
+}

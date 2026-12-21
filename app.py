@@ -1,7 +1,7 @@
 import requests
 from datetime import datetime
 from zoneinfo import ZoneInfo
-from flask import Flask, jsonify
+from flask import Flask, jsonify, render_template
 
 app = Flask(__name__)
 
@@ -114,6 +114,10 @@ def get_station_name(stations, code):
 #     data = fetch_trains(station)
 #     departures = get_departures(data, station, stations)
 #     display_departures(departures)
+
+@app.route("/")
+def home():
+    return render_template("index.html")
 
 @app.route("/api/test")
 def test():
