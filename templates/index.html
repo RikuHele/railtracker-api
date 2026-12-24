@@ -1,13 +1,22 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
     <title>RailTracker</title>
 
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
     <link rel="stylesheet" href="/static/css/style.css">
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" defer></script>
+    <script src="/static/js/map.js" defer></script>
+    <script src="/static/js/trains.js" defer></script>
     <script src="/static/js/script.js" defer></script>
+
 </head>
+
 <body>
     <header>
         <nav>
@@ -35,6 +44,11 @@
             <div id="station-results"></div>
         </section>
 
+        <section class="map-section">
+            <h2>Asemakartta</h2>
+            <div id="map"></div>
+        </section>
+
         <section class="departures">
             <div class="departures-header">
                 <h2 id="selected-station"></h2>
@@ -48,4 +62,5 @@
     </main>
 
 </body>
+
 </html>

@@ -43,7 +43,7 @@ def get_departures(data, station, stations):
         if train["trainCategory"] == "Commuter" and not train["cancelled"]:
             destination = (train["timeTableRows"][-1]["stationShortCode"])
             destination = get_station_name(stations, destination)
-            for row in train["timeTableRows"]:
+            for index, row in enumerate(train["timeTableRows"]):
                 if (row["stationShortCode"] == station 
                     and row["type"] == "DEPARTURE" 
                     and not row["cancelled"] 
@@ -70,13 +70,23 @@ def get_departures(data, station, stations):
                         status = "Ajallaan"
 
                     if local_time >= now:
+                        current_destination = destination
+
+                        if train["commuterLineID"] in ("I", "P"):
+                            remaining_rows = train["timeTableRows"][index + 1:]
+
+                            for remaining_row in remaining_rows:
+                                if remaining_row["stationShortCode"] == "LEN":
+                                    current_destination = "Lentoasema"
+                                    break
+
                         departures.append({
                             "line": train["commuterLineID"],
                             "time": local_time,
                             "formatted_time": formatted_time,
                             "track": row["commercialTrack"],
                             "status": status,
-                            "destination": destination,
+                            "destination": current_destination,
                         })
 
     departures.sort(key=lambda departure: departure["time"])
@@ -103,6 +113,83 @@ def get_station_name(stations, code):
             return station["stationName"].removesuffix(" asema")
 
     return code
+
+def fetch_train_locations():
+    url = "https://rata.digitraffic.fi/api/v1/train-locations/latest"
+
+    try:
+        response = requests.get(url, timeout=10)
+    except requests.exceptions.RequestException:
+        raise RuntimeError("Virhe rajapintakyselyssä")
+    
+    if response.status_code != 200:
+        raise RuntimeError("Virhe rajapintakyselyssä")
+    
+    data = response.json()
+    
+    return data
+
+def get_train_locations(data, live_trains, stations):
+    train_lookup = {}
+    locations = []
+
+    for train in live_trains:
+        train_id = (train["departureDate"], train["trainNumber"])
+        train_lookup[train_id] = train
+        
+    for train in data:
+        train_id = (train["departureDate"], train["trainNumber"])
+        train_info = train_lookup.get(train_id)
+
+        if train_info == None:
+            continue
+
+        if train_info["trainCategory"] not in ("Commuter", "Long-distance"):
+            continue
+
+        if train_info["cancelled"]:
+            continue
+
+        origin = train_info["timeTableRows"][0]["stationShortCode"]
+        destination = train_info["timeTableRows"][-1]["stationShortCode"]
+
+        origin = get_station_name(stations, origin)
+        destination = get_station_name(stations, destination)
+        coordinates = train["location"]["coordinates"]
+        longitude = coordinates[0]
+        latitude = coordinates[1]
+
+        locations.append({
+            "train_number": train["trainNumber"],
+            "departure_date": train["departureDate"],
+            "latitude": latitude,
+            "longitude": longitude,
+            "speed": train["speed"],
+            "timestamp": train["timestamp"],
+            "origin": origin,
+            "destination": destination,
+            "train_type": train_info["trainType"],
+            "train_category": train_info["trainCategory"],
+            "commuter_line": train_info["commuterLineID"],
+        })
+
+    return locations
+
+def fetch_live_trains():
+    url = "https://rata.digitraffic.fi/api/v1/live-trains"
+
+    try:
+        response = requests.get(url, timeout=10)
+    except requests.exceptions.RequestException:
+        raise RuntimeError("Virhe rajapintakyselyssä")
+    if response.status_code != 200:
+        raise RuntimeError("Virhe rajapintakyselyssä")
+
+    data = response.json()
+
+    return data
+
+
         
 # stations = fetch_stations()
 # name = input("\nAnna aseman nimi:\n")
@@ -154,6 +241,19 @@ def departures(station):
         departure_data = get_departures(data, station, stations)
 
         return jsonify(departure_data)
+    
+    except RuntimeError:
+        return jsonify({"error": "Virhe rajapintakyselyssä"}), 502
+
+@app.route("/api/trains")
+def trains():
+    try:
+        data = fetch_train_locations()
+        live_trains = fetch_live_trains()
+        stations = fetch_stations()
+        train_data = get_train_locations(data, live_trains, stations)
+        
+        return jsonify(train_data)
     
     except RuntimeError:
         return jsonify({"error": "Virhe rajapintakyselyssä"}), 502

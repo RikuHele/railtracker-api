@@ -10,21 +10,100 @@ async function fetchStations() {
 }
 
 async function init() {
+    initMap();
+    startTrainTracking();
     const stations = await fetchStations();
+    const trains = await fetchTrainLocations();
+    displayTrains(trains);
     const stationInput = document.querySelector("#station-input");
     const stationResults = document.querySelector("#station-results");
     const selectedStation = document.querySelector("#selected-station");
+    displayStations(stations, selectStation);
     let refreshInterval = null;
     let selectionId = 0;
 
-    stationInput.addEventListener("input", function() {
+    async function selectStation(station) {
+        selectionId += 1;
+        const currentSelectionId = selectionId;
+        stationInput.value = station.name;
+        selectedStation.textContent = station.name;
+        focusStation(station);
+
+        stationResults.innerHTML = "";
+
+        if (refreshInterval !== null) {
+            clearInterval(refreshInterval);
+            refreshInterval = null;
+        }
+
+        try {
+            updateLiveStatus("connecting");
+            displayLoading();
+
+            const departures = await fetchDepartures(station.code);
+
+            if (currentSelectionId !== selectionId) {
+                return;
+            }
+
+            displayDepartures(departures);
+            updateTimestamp();
+            updateLiveStatus("live");
+
+        } catch (error) {
+
+            if (currentSelectionId !== selectionId) {
+                return;
+            }
+
+            displayError(error.message);
+            updateLiveStatus("offline");
+        }
+
+        let isRefreshing = false;
+
+        refreshInterval = setInterval(async function () {
+
+            if (isRefreshing) {
+                return;
+            }
+
+            isRefreshing = true;
+
+            try {
+                const departures = await fetchDepartures(station.code);
+
+                if (currentSelectionId !== selectionId) {
+                    return;
+                }
+
+                displayDepartures(departures);
+                updateTimestamp();
+                updateLiveStatus("live");
+            } catch (error) {
+
+                if (currentSelectionId !== selectionId) {
+                    return;
+                }
+
+                console.error(error.message);
+                updateLiveStatus("offline");
+
+            } finally {
+                isRefreshing = false;
+            }
+        }, 30000);
+
+    }
+
+    stationInput.addEventListener("input", function () {
         const query = stationInput.value.toLowerCase().trim();
-        
+
         if (query === "") {
             stationResults.innerHTML = "";
             return;
         }
-        
+
         const filtered = stations.filter(station => station.name.toLowerCase().includes(query));
 
         stationResults.innerHTML = "";
@@ -34,77 +113,8 @@ async function init() {
             button.textContent = station.name;
             button.classList.add("station-result");
 
-            button.addEventListener("click", async function() {
-                selectionId += 1;
-                const currentSelectionId = selectionId;
-                stationInput.value = station.name;
-                selectedStation.textContent = station.name;
-
-                stationResults.innerHTML = "";
-
-                if (refreshInterval !== null) {
-                    clearInterval(refreshInterval);
-                    refreshInterval = null;
-                }
-
-                try {
-                    updateLiveStatus("connecting");
-                    displayLoading();
-
-                    const departures = await fetchDepartures(station.code);
-
-                    if (currentSelectionId !== selectionId) {
-                        return;
-                    }
-
-                    displayDepartures(departures);
-                    updateTimestamp();
-                    updateLiveStatus("live");
-
-                }   catch (error) {
-
-                    if (currentSelectionId !== selectionId) {
-                        return;
-                    }
-
-                    displayError(error.message);
-                    updateLiveStatus("offline");
-                }
-
-                let isRefreshing = false;
-
-                refreshInterval = setInterval(async function() {
-
-                    if (isRefreshing) {
-                        return;
-                    }
-
-                    isRefreshing = true;
-
-                    try {
-                        const departures = await fetchDepartures(station.code);
-
-                        if (currentSelectionId !== selectionId) {
-                            return;
-                        }
-
-                        displayDepartures(departures);
-                        updateTimestamp();
-                        updateLiveStatus("live");
-                    } catch (error) {
-
-                        if (currentSelectionId !== selectionId) {
-                            return;
-                        }
-
-                        console.error(error.message);
-                        updateLiveStatus("offline");
-
-                    } finally {
-                        isRefreshing = false;
-                    }
-                }, 30000);
-
+            button.addEventListener("click", async function () {
+                await selectStation(station);
             });
 
             stationResults.appendChild(button);
@@ -183,7 +193,7 @@ function displayDepartures(departures) {
         departureInfo.appendChild(time);
         departureInfo.appendChild(status);
         card.appendChild(departureInfo);
-        
+
         departureResults.appendChild(card);
     }
 }
@@ -220,7 +230,7 @@ function displayLoading() {
     departureResults.appendChild(loading);
 }
 
-function updateTimestamp () {
+function updateTimestamp() {
     const timestamp = document.querySelector("#last-updated");
     const now = new Date();
     const formattedTime = now.toLocaleTimeString("fi-FI");
@@ -251,7 +261,8 @@ function updateLiveStatus(status) {
     }
 }
 
-init().catch(function(error) {
+init().catch(function (error) {
     displayError(error.message);
     updateLiveStatus("offline");
 });
+
